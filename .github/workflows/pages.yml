@@ -20,42 +20,15 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Build site from source pages
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Decode source pages
         run: |
           mkdir -p site
-          curl -fsSL "https://aka.doubaocdn.com/s/j0rIug0ctc" -o site/xingge.html
-          curl -fsSL "https://aka.doubaocdn.com/s/M7xD9fyz1a" -o site/lianai.html
+          if [ -f src/xingge.b64 ]; then base64 -d src/xingge.b64 > site/xingge.html; fi
+          if [ -f src/lianai.b64 ]; then base64 -d src/lianai.b64 > site/lianai.html; fi
+          if [ ! -f site/index.html ]; then printf '%s\n' '<!DOCTYPE html><meta charset="utf-8"><title>ok</title><p>deploy ok</p>' > site/index.html; fi
           ls -l site
-      - name: Add index page
-        run: |
-          cat > site/index.html <<'EOF'
-          <!DOCTYPE html>
-          <html lang="zh-CN">
-          <head>
-          <meta charset="UTF-8">
-          <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
-          <title>趣味测评合集</title>
-          <style>
-          *{margin:0;padding:0;box-sizing:border-box}
-          body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#fbf7f4;color:#2b2430;padding:28px 18px 40px;max-width:520px;margin:0 auto}
-          h1{font-size:22px;font-weight:900;letter-spacing:1px}
-          p.sub{font-size:13px;color:#9b8c86;margin-top:8px;line-height:1.7}
-          a.card{display:block;text-decoration:none;background:#fff;border-radius:16px;padding:20px;margin-top:14px;box-shadow:0 4px 16px rgba(80,60,60,.08);border:1px solid #f2ece7}
-          a.card .t{font-size:18px;font-weight:800;color:#2b2430}
-          a.card .d{font-size:13px;color:#8d7f7a;margin-top:6px;line-height:1.6}
-          a.card .g{font-size:12px;color:#b98a52;font-weight:700;margin-top:10px}
-          .foot{font-size:11.5px;color:#b5a8a2;text-align:center;margin-top:26px;line-height:1.8}
-          </style>
-          </head>
-          <body>
-          <h1>趣味测评合集</h1>
-          <p class="sub">不用下载、不用注册，点开就能测，答完可保存海报。</p>
-          <a class="card" href="./xingge.html"><div class="t">性格原型测试 · 24 题</div><div class="d">16 种原型 + 四维偏好 + 优势盲点 + 发展方向</div><div class="g">开始测 →</div></a>
-          <a class="card" href="./lianai.html"><div class="t">恋爱脑指数测试 · 16 题</div><div class="d">0-100 指数 + 四个等级 + 四维拆解</div><div class="g">开始测 →</div></a>
-          <p class="foot">趣味测评 · 结果仅供娱乐参考<br>不作为任何专业诊断或情感建议</p>
-          </body>
-          </html>
-          EOF
       - name: Setup Pages
         uses: actions/configure-pages@v5
         with:
