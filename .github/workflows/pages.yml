@@ -24,19 +24,18 @@ jobs:
         uses: actions/checkout@v4
       - name: Decode source pages
         run: |
-          mkdir -p site
-          if [ -f src/xingge.b64 ]; then base64 -d src/xingge.b64 > site/xingge.html; fi
-          if [ -f src/lianai.b64 ]; then base64 -d src/lianai.b64 > site/lianai.html; fi
-          if [ ! -f site/index.html ]; then printf '%s\n' '<!DOCTYPE html><meta charset="utf-8"><title>ok</title><p>deploy ok</p>' > site/index.html; fi
-          ls -l site
+          mkdir -p site-out
+          cp -r site/. site-out/ 2>/dev/null || true
+          if [ -f src/xingge.b64 ]; then base64 -d src/xingge.b64 | gunzip > site-out/xingge.html; fi
+          if [ -f src/lianai.b64 ]; then base64 -d src/lianai.b64 | gunzip > site-out/lianai.html; fi
+          ls -l site-out
+          head -c 200 site-out/xingge.html
       - name: Setup Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: site-out
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
